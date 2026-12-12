@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Futbol Stars</title>
+  <style>
+    :root {
+      --gold: #f8c64a;
+      --green: #1a7e43;
+      --ink: #09111f;
+      --panel: rgba(8, 18, 29, 0.88);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: #fff;
+      font-family: Inter, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 50% 115%, rgba(36, 174, 94, 0.28), transparent 34rem),
+        linear-gradient(145deg, #07101d 0%, #101c2b 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.18;
+      background-image:
+        linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    .app {
+      position: relative;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .screen {
+      width: min(1120px, 100%);
+      animation: enter 0.45s ease-out;
+    }
+
+    @keyframes enter {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hidden { display: none !important; }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      align-items: center;
+      min-height: 620px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.09);
+      border-radius: 28px;
+      background:
+        linear-gradient(90deg, rgba(7,15,27,.98) 0%, rgba(7,15,27,.82) 48%, rgba(7,15,27,.15) 100%),
+        radial-gradient(circle at 76% 55%, #2aaf62 0%, #176a3d 34%, #0b2e23 68%);
+      box-shadow: 0 30px 80px rgba(0,0,0,.38);
+    }
+
+    .hero-copy {
+      z-index: 2;
+      padding: 64px;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 500px;
+      font-size: clamp(62px, 8vw, 112px);
+      line-height: 0.82;
+      letter-spacing: -0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 span {
+      display: block;
+      color: var(--gold);
+      -webkit-text-stroke: 1px rgba(255,255,255,.12);
+    }
+
+    .subtitle {
+      margin: 30px 0;
+      color: #c7d1dd;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .matchup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .number {
+      display: grid;
+      width: 68px;
+      height: 68px;
+      place-items: center;
+      border: 2px solid rgba(255,255,255,.16);
+      border-radius: 50%;
+      font-size: 32px;
+      font-weight: 950;
+      box-shadow: inset 0 0 24px rgba(255,255,255,.06);
+    }
+
+    .number.left { background: #50b7c7; }
+    .number.right { background: #e34a43; }
+    .versus { color: #8090a2; font-size: 12px; font-weight: 900; }
+
+    .play {
+      min-width: 190px;
+      height: 62px;
+      border: 0;
+      border-radius: 10px;
+      color: #092116;
+      background: var(--gold);
+      font-size: 16px;
+      font-weight: 950;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      box-shadow: 0 14px 34px rgba(248,198,74,.18);
+      transition: transform .18s, filter .18s;
+    }
+
+    .play:hover { transform: translateY(-3px); filter: brightness(1.05); }
+    .play:active { transform: translateY(0); }
+
+    .pitch-art {
+      position: relative;
+      height: 100%;
+      min-height: 620px;
+      perspective: 700px;
+    }
+
+    .pitch-art::before {
+      content: "";
+      position: absolute;
+      width: 170%;
+      height: 82%;
+      right: -48%;
+      bottom: -20%;
+      border: 2px solid rgba(255,255,255,.32);
+      border-radius: 50%;
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 84px, transparent 84px 168px),
+        linear-gradient(145deg, #36aa62, #237845);
+      transform: rotateX(58deg) rotateZ(-8deg);
+      box-shadow: 0 25px 60px rgba(0,0,0,.28);
+    }
+
+    .ball {
+      position: absolute;
+      right: 22%;
+      bottom: 19%;
+      z-index: 2;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 28%, #fff 0 8%, transparent 9%),
+        radial-gradient(circle at 50% 50%, #f2f2e8 0 58%, #cbd1cc 59% 68%, #eef1ec 69%);
+      box-shadow: 0 18px 24px rgba(0,0,0,.38);
+    }
+
+    .choose-layout {
+      padding: 48px;
+      border: 1px solid rgba(255,255,255,.09);
+      border-radius: 28px;
+      background: rgba(6, 15, 25, 0.94);
+      box-shadow: 0 30px 80px rgba(0,0,0,.38);
+    }
+
+    .choose-layout h2 {
+      margin: 0 0 34px;
+      font-size: clamp(38px, 6vw, 72px);
+      line-height: 1;
+      letter-spacing: -0.06em;
+    }
+
+    .club-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .club-card {
+      position: relative;
+      min-height: 260px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 18px;
+      color: #fff;
+      cursor: pointer;
+      background: #111a24;
+      text-align: left;
+      transition: transform .2s, border-color .2s;
+    }
+
+    .club-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(255,255,255,.5);
+    }
+
+    .club-card::before {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      right: -90px;
+      bottom: -115px;
+      border: 34px solid rgba(255,255,255,.07);
+      border-radius: 50%;
+    }
+
+    .club-card[data-club="0"] { background: linear-gradient(145deg, #c60425, #5e0718); }
+    .club-card[data-club="1"] { background: linear-gradient(145deg, #8e003e, #24116d); }
+    .club-card[data-club="2"] { background: linear-gradient(145deg, #cc2630, #11151a); }
+
+    .badge {
+      position: absolute;
+      top: 34px;
+      left: 34px;
+      display: grid;
+      width: 86px;
+      height: 86px;
+      place-items: center;
+      border: 3px solid rgba(255,255,255,.86);
+      border-radius: 50%;
+      font-size: 28px;
+      font-weight: 950;
+      box-shadow: 0 12px 30px rgba(0,0,0,.22);
+    }
+
+    .club-card strong {
+      position: absolute;
+      bottom: 28px;
+      left: 34px;
+      font-size: 28px;
+      letter-spacing: -0.04em;
+    }
+
+    .game-shell {
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 24px;
+      background: #07111a;
+      box-shadow: 0 30px 80px rgba(0,0,0,.38);
+    }
+
+    .scoreboard {
+      height: 92px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 28px;
+      background: #0b1825;
+    }
+
+    .team {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      font-size: clamp(14px, 2vw, 20px);
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .team:last-child { justify-content: flex-end; text-align: right; }
+
+    .team-dot {
+      flex: 0 0 auto;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      box-shadow: 0 0 18px currentColor;
+    }
+
+    .score {
+      min-width: 150px;
+      text-align: center;
+      font-size: 34px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 950;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      background: #20904e;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 8 / 5;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .game-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 58px;
+      padding: 0 20px;
+      color: #91a0af;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .back {
+      border: 0;
+      color: #c9d4df;
+      background: transparent;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    @media (max-width: 760px) {
+      .app { padding: 10px; align-items: start; }
+      .hero { grid-template-columns: 1fr; min-height: 640px; }
+      .hero-copy { padding: 42px 28px; align-self: end; background: linear-gradient(transparent, rgba(7,15,27,.94) 24%); }
+      .pitch-art { position: absolute; inset: 0 0 40%; min-height: 0; opacity: .9; }
+      .pitch-art::before { right: -35%; bottom: -10%; width: 145%; }
+      h1 { font-size: clamp(54px, 18vw, 82px); }
+      .club-grid { grid-template-columns: 1fr; }
+      .choose-layout { padding: 28px 16px; }
+      .club-card { min-height: 150px; }
+      .badge { top: 24px; left: 24px; width: 72px; height: 72px; }
+      .club-card strong { bottom: 22px; left: 24px; }
+      .scoreboard { height: 74px; padding: 0 12px; }
+      .score { min-width: 92px; font-size: 26px; }
+      .team-dot { display: none; }
+      .game-footer { font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section id="startScreen" class="screen">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Arcade football</p>
+          <h1>Futbol <span>Stars</span></h1>
+          <div class="matchup" aria-label="Messi 10 versus Cristiano 7">
+            <span class="number left">10</span>
+            <span class="versus">VS</span>
+            <span class="number right">7</span>
+          </div>
+          <button class="play" id="playButton">JUGAR</button>
+        </div>
+        <div class="pitch-art" aria-hidden="true">
+          <div class="ball"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="clubScreen" class="screen hidden">
+      <div class="choose-layout">
+        <p class="eyebrow">Selecciona tu equipo</p>
+        <h2>Elegí tu club</h2>
+        <div class="club-grid">
+          <button class="club-card" data-club="0" aria-label="Elegir Bayern">
+            <span class="badge">FCB</span>
+            <strong>BAYERN</strong>
+          </button>
+          <button class="club-card" data-club="1" aria-label="Elegir Barcelona">
+            <span class="badge">FCB</span>
+            <strong>BARCELONA</strong>
+          </button>
+          <button class="club-card" data-club="2" aria-label="Elegir Milan">
+            <span class="badge">ACM</span>
+            <strong>MILAN</strong>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="screen hidden">
+      <div class="game-shell">
+        <div class="scoreboard">
+          <div class="team"><span class="team-dot" id="myDot"></span><span id="myTeam">BAYERN</span></div>
+          <div class="score"><span id="myScore">0</span>&nbsp;-&nbsp;<span id="rivalScore">0</span></div>
+          <div class="team"><span id="rivalTeam">BARCELONA</span><span class="team-dot" id="rivalDot"></span></div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="game" width="800" height="500"></canvas>
+        </div>
+        <div class="game-footer">
+          <button class="back" id="backButton">← VOLVER</button>
+          <span>WASD / FLECHAS · ESPACIO PARA DISPARAR</span>
+          <span>Móvil: arrastra</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const startScreen = document.getElementById("startScreen");
+    const clubScreen = document.getElementById("clubScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+
+    const clubs = [
+      { name: "BAYERN", color: "#dc052d" },
+      { name: "BARCELONA", color: "#1749a6" },
+      { name: "MILAN", color: "#e53935" }
+    ];
+
+    let myClub;
+    let rivalClub;
+    let myScore = 0;
+    let rivalScore = 0;
+    let running = false;
+    let lastTime = 0;
+    let keys = {};
+    let player = { x: 150, y: 250, r: 22 };
+    let rival = { x: 650, y: 250, r: 22 };
+    let ball = { x: 400, y: 250, r: 11, vx: 0, vy: 0 };
+
+    document.getElementById("playButton").addEventListener("click", () => {
+      startScreen.classList.add("hidden");
+      clubScreen.classList.remove("hidden");
+    });
+
+    document.querySelectorAll(".club-card").forEach(card => {
+      card.addEventListener("click", () => chooseClub(Number(card.dataset.club)));
+    });
+
+    document.getElementById("backButton").addEventListener("click", () => {
+      running = false;
+      gameScreen.classList.add("hidden");
+      clubScreen.classList.remove("hidden");
+    });
+
+    function chooseClub(index) {
+      myClub = clubs[index];
+      let rivalIndex = index;
+      while (rivalIndex === index) rivalIndex = Math.floor(Math.random() * clubs.length);
+      rivalClub = clubs[rivalIndex];
+      myScore = 0;
+      rivalScore = 0;
+      document.getElementById("myTeam").textContent = myClub.name;
+      document.getElementById("rivalTeam").textContent = rivalClub.name;
+      document.getElementById("myDot").style.background = myClub.color;
+      document.getElementById("rivalDot").style.background = rivalClub.color;
+      document.getElementById("myDot").style.color = myClub.color;
+      document.getElementById("rivalDot").style.color = rivalClub.color;
+      resetPositions();
+      updateScore();
+      clubScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+      running = true;
+      lastTime = performance.now();
+      requestAnimationFrame(loop);
+    }
+
+    function resetPositions() {
+      player = { x: 150, y: 250, r: 22 };
+      rival = { x: 650, y: 250, r: 22 };
+      ball = { x: 400, y: 250, r: 11, vx: 0, vy: 0 };
+    }
+
+    function updateScore() {
+      document.getElementById("myScore").textContent = myScore;
+      document.getElementById("rivalScore").textContent = rivalScore;
+    }
+
+    document.addEventListener("keydown", e => {
+      keys[e.key.toLowerCase()] = true;
+      if (["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key)) e.preventDefault();
+    });
+    document.addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
+
+    function canvasPoint(e) {
+      const rect = canvas.getBoundingClientRect();
+      const source = e.touches ? e.touches[0] : e;
+      return {
+        x: (source.clientX - rect.left) * 800 / rect.width,
+        y: (source.clientY - rect.top) * 500 / rect.height
+      };
+    }
+
+    function movePlayerFromEvent(e) {
+      if (!running) return;
+      const p = canvasPoint(e);
+      player.x = Math.max(28, Math.min(772, p.x));
+      player.y = Math.max(28, Math.min(472, p.y));
+    }
+
+    canvas.addEventListener("mousemove", e => { if (e.buttons === 1) movePlayerFromEvent(e); });
+    canvas.addEventListener("mousedown", movePlayerFromEvent);
+    canvas.addEventListener("touchstart", e => { movePlayerFromEvent(e); e.preventDefault(); }, { passive: false });
+    canvas.addEventListener("touchmove", e => { movePlayerFromEvent(e); e.preventDefault(); }, { passive: false });
+
+    function collide(body, isPlayer) {
+      const dx = ball.x - body.x;
+      const dy = ball.y - body.y;
+      const distance = Math.hypot(dx, dy);
+      if (distance < body.r + ball.r) {
+        const angle = Math.atan2(dy, dx);
+        const force = isPlayer && keys[" "] ? 13 : 6.5;
+        ball.vx = Math.cos(angle) * force;
+        ball.vy = Math.sin(angle) * force;
+      }
+    }
+
+    function loop(now) {
+      if (!running) return;
+      const step = Math.min((now - lastTime) / 16.67, 2);
+      lastTime = now;
+      update(step);
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    function update(step) {
+      const speed = 4.6 * step;
+      if (keys["arrowup"] || keys["w"]) player.y -= speed;
+      if (keys["arrowdown"] || keys["s"]) player.y += speed;
+      if (keys["arrowleft"] || keys["a"]) player.x -= speed;
+      if (keys["arrowright"] || keys["d"]) player.x += speed;
+
+      player.x = Math.max(28, Math.min(772, player.x));
+      player.y = Math.max(28, Math.min(472, player.y));
+
+      const dx = ball.x - rival.x;
+      const dy = ball.y - rival.y;
+      const distance = Math.hypot(dx, dy) || 1;
+      rival.x += dx / distance * 2.7 * step;
+      rival.y += dy / distance * 2.7 * step;
+      rival.x = Math.max(28, Math.min(772, rival.x));
+      rival.y = Math.max(28, Math.min(472, rival.y));
+
+      ball.x += ball.vx * step;
+      ball.y += ball.vy * step;
+      ball.vx *= Math.pow(0.985, step);
+      ball.vy *= Math.pow(0.985, step);
+
+      if (ball.y < 18) { ball.y = 18; ball.vy *= -1; }
+      if (ball.y > 482) { ball.y = 482; ball.vy *= -1; }
+
+      const inGoal = ball.y > 190 && ball.y < 310;
+      if (ball.x < 18) {
+        if (inGoal) {
+          rivalScore++;
+          updateScore();
+          resetPositions();
+        } else {
+          ball.x = 18;
+          ball.vx *= -1;
+        }
+      }
+      if (ball.x > 782) {
+        if (inGoal) {
+          myScore++;
+          updateScore();
+          resetPositions();
+        } else {
+          ball.x = 782;
+          ball.vx *= -1;
+        }
+      }
+
+      collide(player, true);
+      collide(rival, false);
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, 800, 500);
+
+      ctx.fillStyle = "#238f50";
+      ctx.fillRect(0, 0, 800, 500);
+      ctx.fillStyle = "rgba(255,255,255,.035)";
+      for (let x = 0; x < 800; x += 80) ctx.fillRect(x, 0, 40, 500);
+
+      ctx.strokeStyle = "rgba(255,255,255,.92)";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(20, 20, 760, 460);
+      ctx.beginPath();
+      ctx.moveTo(400, 20);
+      ctx.lineTo(400, 480);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(400, 250, 70, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeRect(20, 160, 110, 180);
+      ctx.strokeRect(670, 160, 110, 180);
+      ctx.strokeRect(20, 210, 45, 80);
+      ctx.strokeRect(735, 210, 45, 80);
+
+      ctx.fillStyle = "#eef5ee";
+      ctx.fillRect(0, 190, 20, 120);
+      ctx.fillRect(780, 190, 20, 120);
+
+      drawPlayer(player, myClub.color, "10");
+      drawPlayer(rival, rivalClub.color, "7");
+
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+      ctx.fillStyle = "#fff";
+      ctx.fill();
+      ctx.strokeStyle = "#cbd5d0";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    function drawPlayer(body, color, number) {
+      ctx.beginPath();
+      ctx.arc(body.x, body.y, body.r + 5, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(0,0,0,.18)";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(body.x, body.y, body.r, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.9)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = "#fff";
+      ctx.font = "900 18px Arial";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(number, body.x, body.y + 1);
+    }
+  </script>
+</body>
+</html>
